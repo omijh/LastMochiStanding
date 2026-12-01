@@ -859,23 +859,36 @@ export class GameRenderer {
     ctx.fill();
 
     if (mapId === 'prehistoric') {
-      // 2.5D Prehistoric Jungle Boulder & Fern
+      // 2.5D Prehistoric Jungle Boulder with Spiral Ammonite Fossil & Fern
       ctx.fillStyle = '#57534e';
-      this.roundRect(ctx, x + 6, y + 8, TILE - 12, TILE - 12, 13);
+      this.roundRect(ctx, x + 6, y + 8, TILE - 12, TILE - 12, 14);
       ctx.fill();
       ctx.fillStyle = '#a8a29e';
-      this.roundRect(ctx, x + 6, y + 5, TILE - 12, TILE - 16, 13);
+      this.roundRect(ctx, x + 6, y + 5, TILE - 12, TILE - 16, 14);
       ctx.fill();
       ctx.strokeStyle = '#44403c';
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      // Ammonite spiral fossil imprint
+      ctx.strokeStyle = '#78716c';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(x + 28, y + 27, 8.5, 0, Math.PI * 1.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + 28, y + 27, 4.2, 0.3, Math.PI * 1.8);
+      ctx.stroke();
+
+      // Lush fern leaves on top edge
       ctx.fillStyle = '#65a30d';
-      this.drawLeafPath(ctx, x + 22, y + 18, 12, 6);
+      this.drawLeafPath(ctx, x + 20, y + 14, 13, 6.5);
       ctx.fill();
-      this.drawLeafPath(ctx, x + 33, y + 19, 11, 6);
+      this.drawLeafPath(ctx, x + 34, y + 14, 12, 6);
       ctx.fill();
-      ctx.fillStyle = '#bef264';
-      this.drawDiamond(ctx, x + 28, y + 30, 5, 3);
+      ctx.fillStyle = '#a3e635';
+      this.drawLeafPath(ctx, x + 27, y + 11, 9, 4.5);
       ctx.fill();
       ctx.restore();
       return;
@@ -1091,21 +1104,39 @@ export class GameRenderer {
 
     if (mapId === 'prehistoric') {
       if (isPastry) {
-        // Dino Egg Pod Crate
-        ctx.fillStyle = '#65a30d';
-        this.roundRect(ctx, x + 6, y + 8, TILE - 12, TILE - 12, 12);
+        // Cracked Speckled Dino Egg in Fern Nest
+        ctx.fillStyle = '#4d7c0f';
+        this.roundRect(ctx, x + 7, y + 20, TILE - 14, 24, 10);
         ctx.fill();
-        ctx.fillStyle = '#ecfccb';
-        this.roundRect(ctx, x + 6, y + 5, TILE - 12, TILE - 16, 12);
+        ctx.fillStyle = '#84cc16';
+        this.drawLeafPath(ctx, x + 16, y + 29, 14, 7);
         ctx.fill();
-        ctx.strokeStyle = '#84cc16';
+        this.drawLeafPath(ctx, x + 40, y + 29, 14, 7);
+        ctx.fill();
+
+        // Egg silhouette
+        ctx.fillStyle = '#fef9c3';
+        ctx.strokeStyle = '#b45309';
         ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x + 28, y + 23, 13, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#ea580c';
-        this.drawDiamond(ctx, x + 22, y + 20, 4, 5);
+
+        // Spots & zig-zag crack
+        ctx.fillStyle = '#f97316';
+        this.drawDiamond(ctx, x + 22, y + 17, 3, 3.5);
         ctx.fill();
-        this.drawDiamond(ctx, x + 34, y + 26, 3.5, 4);
+        this.drawDiamond(ctx, x + 34, y + 27, 2.5, 3);
         ctx.fill();
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x + 19, y + 23);
+        ctx.lineTo(x + 25, y + 20);
+        ctx.lineTo(x + 29, y + 25);
+        ctx.lineTo(x + 35, y + 21);
+        ctx.stroke();
       } else {
         // Mossy Timber Crate
         ctx.fillStyle = '#9a3412';
@@ -2663,63 +2694,336 @@ export class GameRenderer {
 
     ctx.save();
     if (mapId === 'prehistoric') {
-      // Top-border Dino trio: T-Rex (c=2), Stegosaurus (c=6), Triceratops (c=10)
-      const positions = [
-        { cx: 2.5 * TILE, cy: 0.5 * TILE, kind: 'trex' },
-        { cx: 6.5 * TILE, cy: 0.5 * TILE, kind: 'stego' },
-        { cx: 10.5 * TILE, cy: 0.5 * TILE, kind: 'trike' },
-      ];
-      positions.forEach((d, idx) => {
-        const bob = Math.sin(t * 3 + idx * 1.7) * 2.5;
+      // 1. Roaring Cartoon T-Rex (top-left c=2.5)
+      {
+        const roarCycle = t % 5.5;
+        const activeSmash = (game.floorSmashes?.length || 0) > 0;
+        const isRoaring = activeSmash || roarCycle < 1.15;
+        const roarOpen = activeSmash
+          ? 1
+          : roarCycle < 1.15
+            ? Math.sin((roarCycle / 1.15) * Math.PI)
+            : 0;
+        const bob = isRoaring ? Math.sin(t * 28) * 1.4 : Math.sin(t * 3.2) * 1.8;
+
         ctx.save();
-        ctx.translate(d.cx, d.cy + bob);
-        // Cute dino head + snout
-        ctx.fillStyle = d.kind === 'stego' ? '#65a30d' : d.kind === 'trike' ? '#ea580c' : '#16a34a';
-        this.roundRect(ctx, -13, -10, 22, 18, 6);
+        ctx.translate(2.5 * TILE - 4, 0.5 * TILE + 2 + bob);
+
+        // Sweeping tail
+        ctx.fillStyle = '#16a34a';
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-6, 8);
+        ctx.quadraticCurveTo(-22, 10, -24, -1);
+        ctx.quadraticCurveTo(-18, 2, -8, 1);
+        ctx.closePath();
         ctx.fill();
-        this.roundRect(ctx, 4, -7, 10, 10, 4);
+        ctx.stroke();
+
+        // Chubby body + pale belly
+        ctx.fillStyle = '#16a34a';
+        this.roundRect(ctx, -11, -2, 18, 18, 7);
         ctx.fill();
-        if (d.kind === 'stego') {
-          ctx.fillStyle = '#facc15';
-          for (let s = -10; s <= 2; s += 6) {
-            ctx.beginPath();
-            ctx.moveTo(s - 3, -10);
-            ctx.lineTo(s, -16);
-            ctx.lineTo(s + 3, -10);
-            ctx.fill();
-          }
-        } else if (d.kind === 'trike') {
-          ctx.fillStyle = '#fef08a';
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        this.roundRect(ctx, -4, 1, 9, 13, 4);
+        ctx.fill();
+
+        // Tiny T-Rex arm waving
+        ctx.save();
+        ctx.translate(6, 5);
+        ctx.rotate(isRoaring ? -0.5 + Math.sin(t * 24) * 0.25 : 0.2);
+        ctx.fillStyle = '#22c55e';
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 1.5;
+        this.roundRect(ctx, 0, -2.5, 7, 4.5, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Hinged Head (tilts up when roaring)
+        ctx.save();
+        ctx.translate(0, -6);
+        ctx.rotate(-roarOpen * 0.22);
+
+        // Open mouth interior + lower jaw
+        if (roarOpen > 0.08) {
+          ctx.fillStyle = '#9f1239';
           ctx.beginPath();
-          ctx.moveTo(6, -7);
-          ctx.lineTo(13, -14);
-          ctx.lineTo(10, -5);
+          ctx.moveTo(2, -1);
+          ctx.lineTo(17, -4);
+          ctx.lineTo(15, 7 * roarOpen + 2);
+          ctx.lineTo(2, 5);
+          ctx.closePath();
           ctx.fill();
         }
+        ctx.save();
+        ctx.translate(2, 2);
+        ctx.rotate(roarOpen * 0.45);
+        ctx.fillStyle = '#16a34a';
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 1.7;
+        this.roundRect(ctx, -2, -1, 16, 6, 3);
+        ctx.fill();
+        ctx.stroke();
+        // Bottom teeth
+        if (roarOpen > 0.15) {
+          ctx.fillStyle = '#ffffff';
+          [3, 7, 11].forEach((tx) => {
+            ctx.beginPath();
+            ctx.moveTo(tx - 1.6, -1);
+            ctx.lineTo(tx, -4.2);
+            ctx.lineTo(tx + 1.6, -1);
+            ctx.fill();
+          });
+        }
+        ctx.restore();
+
+        // Upper T-Rex Skull & Snout
+        ctx.fillStyle = '#22c55e';
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 1.8;
+        this.roundRect(ctx, -10, -13, 16, 14, 6);
+        ctx.fill();
+        ctx.stroke();
+        this.roundRect(ctx, 1, -11, 16, 10, 4.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Upper sharp cartoon teeth
+        if (roarOpen > 0.15) {
+          ctx.fillStyle = '#ffffff';
+          [5, 9.5, 14].forEach((tx) => {
+            ctx.beginPath();
+            ctx.moveTo(tx - 1.7, -1);
+            ctx.lineTo(tx, 2.8);
+            ctx.lineTo(tx + 1.7, -1);
+            ctx.fill();
+          });
+        }
+
+        // Nostril, brow & expressive eye
+        ctx.fillStyle = '#14532d';
+        ctx.fillRect(13, -8.5, 2, 2);
         ctx.fillStyle = '#ffffff';
-        this.roundRect(ctx, 2, -6, 4, 4, 2);
+        this.roundRect(ctx, -1, -10.5, 6, 6, 3);
         ctx.fill();
         ctx.fillStyle = '#0f172a';
-        this.roundRect(ctx, 3.5, -5, 2, 2.5, 1);
+        this.roundRect(ctx, 1.5, -9, 3, 3.5, 1.5);
         ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(2, -8.5, 1.2, 1.2);
         ctx.restore();
-      });
-      // Baby dino peeking along bottom border
-      ctx.save();
-      ctx.translate(6.5 * TILE, (ROWS - 0.5) * TILE + Math.sin(t * 3.8) * 2);
-      ctx.fillStyle = '#84cc16';
-      this.roundRect(ctx, -10, -8, 18, 14, 6);
-      ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(-5, -12, 4, 4);
-      ctx.fillRect(1, -12, 4, 4);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(3, -5, 2.5, 2.5);
-      ctx.restore();
+
+        // Roar shockwave arcs + comic text
+        if (roarOpen > 0.25) {
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          for (let w = 0; w < 3; w++) {
+            const r = 8 + w * 5 + ((t * 14) % 4);
+            ctx.globalAlpha = Math.max(0.2, 1 - w * 0.28) * roarOpen;
+            ctx.beginPath();
+            ctx.arc(17, -6, r, -0.55, 0.55);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = roarOpen;
+          ctx.font = '800 9.5px Fredoka, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#7c2d12';
+          const roarTxt = game?.lang === 'ja' ? 'ガオー!' : 'ROAR!';
+          ctx.strokeText(roarTxt, 20, -14);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(roarTxt, 20, -14);
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
+
+      // 2. Swaying Long-Neck Brachiosaurus (top-center c=6.5)
+      {
+        const sway = Math.sin(t * 2.1) * 3;
+        ctx.save();
+        ctx.translate(6.5 * TILE, 0.5 * TILE + 5);
+        // Body + spots
+        ctx.fillStyle = '#0d9488';
+        ctx.strokeStyle = '#134e4a';
+        ctx.lineWidth = 1.8;
+        this.roundRect(ctx, -15, 0, 22, 13, 6.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#5eead4';
+        this.roundRect(ctx, -10, 3, 4, 4, 2);
+        ctx.fill();
+        this.roundRect(ctx, -3, 5, 3.5, 3.5, 1.8);
+        ctx.fill();
+        // Curved S-Neck
+        ctx.strokeStyle = '#134e4a';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(2, 3);
+        ctx.quadraticCurveTo(6 + sway * 0.5, -8, 4 + sway, -18);
+        ctx.stroke();
+        ctx.strokeStyle = '#14b8a6';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(2, 3);
+        ctx.quadraticCurveTo(6 + sway * 0.5, -8, 4 + sway, -18);
+        ctx.stroke();
+        // Smiling head
+        ctx.translate(4 + sway, -20);
+        ctx.fillStyle = '#14b8a6';
+        ctx.strokeStyle = '#134e4a';
+        ctx.lineWidth = 1.7;
+        this.roundRect(ctx, -4, -5, 13, 9, 4.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        this.roundRect(ctx, 1, -3.5, 4, 4, 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(2.8, -2.5, 2, 2.2);
+        ctx.fillStyle = '#fda4af';
+        ctx.fillRect(0, 1, 3, 2);
+        ctx.restore();
+      }
+
+      // 3. Plated Stegosaurus (top-right c=10.5)
+      {
+        const bob = Math.sin(t * 2.8 + 1.2) * 1.8;
+        ctx.save();
+        ctx.translate(10.5 * TILE, 0.5 * TILE + 5 + bob);
+        // Spiked tail
+        ctx.fillStyle = '#65a30d';
+        ctx.strokeStyle = '#365314';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(-10, 3);
+        ctx.lineTo(-22, 6);
+        ctx.lineTo(-10, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Dorsal golden plates
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 1.4;
+        [
+          [-8, -7, 4.5, 6],
+          [-2, -10, 5.5, 7.5],
+          [5, -9, 5, 7],
+          [11, -6, 4, 5.5],
+        ].forEach(([px, py, rx, ry]) => {
+          this.drawDiamond(ctx, px, py, rx, ry);
+          ctx.fill();
+          ctx.stroke();
+        });
+        // Body
+        ctx.fillStyle = '#84cc16';
+        ctx.strokeStyle = '#365314';
+        ctx.lineWidth = 1.8;
+        this.roundRect(ctx, -12, -4, 25, 15, 7.5);
+        ctx.fill();
+        ctx.stroke();
+        // Head
+        this.roundRect(ctx, 10, 0, 11, 8.5, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(16, 2, 2.5, 2.5);
+        ctx.restore();
+      }
+
+      // 4. 3-Horned Triceratops (bottom-center c=6.5)
+      {
+        const nod = Math.sin(t * 2.4) * 1.6;
+        ctx.save();
+        ctx.translate(6.5 * TILE, (ROWS - 0.5) * TILE + 3 + nod);
+        // Body
+        ctx.fillStyle = '#ea580c';
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 1.8;
+        this.roundRect(ctx, -16, -5, 22, 15, 7);
+        ctx.fill();
+        ctx.stroke();
+        // Scalloped frill
+        ctx.fillStyle = '#f97316';
+        this.roundRect(ctx, 0, -14, 10, 21, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(2.5, -10, 3, 3);
+        ctx.fillRect(2.5, -2, 3, 3);
+        // Head + 3 horns
+        ctx.fillStyle = '#fb923c';
+        this.roundRect(ctx, 6, -7, 13, 12, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef9c3';
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 1.3;
+        // Two brow horns + nose horn
+        ctx.beginPath();
+        ctx.moveTo(8, -7);
+        ctx.lineTo(15, -15);
+        ctx.lineTo(12, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(15, -3);
+        ctx.lineTo(22, -7);
+        ctx.lineTo(18, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(11, -3, 2.5, 2.8);
+        ctx.restore();
+      }
+
+      // 5. Gliding Pterodactyl along right border
+      {
+        const flap = Math.sin(t * 10) * 6;
+        const py = 5.5 * TILE + Math.sin(t * 2) * 18;
+        ctx.save();
+        ctx.translate((COLS - 0.5) * TILE, py);
+        ctx.fillStyle = '#a855f7';
+        ctx.strokeStyle = '#581c87';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-16, -9 + flap);
+        ctx.lineTo(-4, 4);
+        ctx.lineTo(14, -9 + flap);
+        ctx.lineTo(4, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Head crest & beak
+        ctx.fillStyle = '#c084fc';
+        ctx.beginPath();
+        ctx.moveTo(-3, -4);
+        ctx.lineTo(-10, -10);
+        ctx.lineTo(3, -3);
+        ctx.lineTo(9, 2);
+        ctx.lineTo(-2, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
     } else if (mapId === 'night') {
-      // Glowing Crescent Moon + Perched Blinking Owls + Drifting Fireflies
+      // Glowing Crescent Moon + Stars
       ctx.save();
       ctx.translate(6.5 * TILE, 0.48 * TILE);
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = '#fef08a';
       ctx.beginPath();
       ctx.arc(0, 0, 14, 0, Math.PI * 2);
@@ -2730,55 +3034,100 @@ export class GameRenderer {
       ctx.fill();
       ctx.restore();
 
+      // Detailed Perched Horned Owls (c=2.5 & c=10.5) with Hoot Ripples
       const owls = [2.5 * TILE, 10.5 * TILE];
       owls.forEach((ox, idx) => {
         const blink = Math.sin(t * 2.2 + idx * 2.4) > 0.92;
+        const hoot = (t + idx * 2.7) % 6 < 0.9;
         ctx.save();
-        ctx.translate(ox, 0.5 * TILE + Math.sin(t * 2 + idx) * 1.5);
+        ctx.translate(ox, 0.5 * TILE + 2 + Math.sin(t * 2 + idx) * 1.4);
+
+        // Wooden branch perch
         ctx.fillStyle = '#78350f';
-        this.roundRect(ctx, -11, -11, 22, 22, 8);
+        this.roundRect(ctx, -18, 12, 36, 5, 2.5);
         ctx.fill();
-        ctx.fillStyle = '#fde68a';
-        this.roundRect(ctx, -7, 0, 14, 10, 5);
+
+        // Owl body & scalloped cream belly
+        ctx.fillStyle = '#92400e';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 1.8;
+        this.roundRect(ctx, -12, -13, 24, 26, 10);
         ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef3c7';
+        this.roundRect(ctx, -8, -1, 16, 12, 6);
+        ctx.fill();
+
+        // Wings tucked on sides
+        ctx.fillStyle = '#78350f';
+        this.roundRect(ctx, -14, -4, 5, 14, 2.5);
+        ctx.fill();
+        this.roundRect(ctx, 9, -4, 5, 14, 2.5);
+        ctx.fill();
+
         // Ear tufts
         ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(-10, -9);
-        ctx.lineTo(-13, -16);
-        ctx.lineTo(-4, -11);
+        ctx.moveTo(-10, -10);
+        ctx.lineTo(-14, -18);
+        ctx.lineTo(-4, -12);
+        ctx.closePath();
         ctx.fill();
+        ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(10, -9);
-        ctx.lineTo(13, -16);
-        ctx.lineTo(4, -11);
+        ctx.moveTo(10, -10);
+        ctx.lineTo(14, -18);
+        ctx.lineTo(4, -12);
+        ctx.closePath();
         ctx.fill();
+        ctx.stroke();
+
+        // Eyes
         if (blink) {
           ctx.strokeStyle = '#fef08a';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(-7, -4);
-          ctx.lineTo(-2, -4);
-          ctx.moveTo(2, -4);
-          ctx.lineTo(7, -4);
+          ctx.moveTo(-8, -5);
+          ctx.lineTo(-2, -5);
+          ctx.moveTo(2, -5);
+          ctx.lineTo(8, -5);
           ctx.stroke();
         } else {
           ctx.fillStyle = '#facc15';
-          this.roundRect(ctx, -7.5, -7, 5.5, 5.5, 2.7);
+          ctx.strokeStyle = '#451a03';
+          ctx.lineWidth = 1.2;
+          this.roundRect(ctx, -8.5, -9, 6.5, 6.5, 3.2);
           ctx.fill();
-          this.roundRect(ctx, 2, -7, 5.5, 5.5, 2.7);
+          ctx.stroke();
+          this.roundRect(ctx, 2, -9, 6.5, 6.5, 3.2);
           ctx.fill();
+          ctx.stroke();
           ctx.fillStyle = '#0f172a';
-          ctx.fillRect(-5.5, -5.5, 2.2, 2.5);
-          ctx.fillRect(4, -5.5, 2.2, 2.5);
+          ctx.fillRect(-6, -7, 2.5, 3);
+          ctx.fillRect(4, -7, 2.5, 3);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-6.5, -7.5, 1.3, 1.3);
+          ctx.fillRect(3.5, -7.5, 1.3, 1.3);
         }
+
+        // Hooked beak & talons
         ctx.fillStyle = '#f59e0b';
-        this.drawDiamond(ctx, 0, -1, 2.5, 3);
+        this.drawDiamond(ctx, 0, -2, 2.8, 3.4);
         ctx.fill();
+        ctx.fillRect(-6, 11, 4, 3);
+        ctx.fillRect(2, 11, 4, 3);
+
+        if (hoot) {
+          ctx.font = '800 9px Fredoka, sans-serif';
+          ctx.fillStyle = '#fde047';
+          ctx.fillText('♪', 14, -10 - Math.sin(t * 10) * 2);
+        }
         ctx.restore();
       });
 
-      // Fireflies along sides + Sleeping Fox on bottom border
+      // Fireflies along sides
       for (let f = 0; f < 5; f++) {
         const fx = (f % 2 === 0 ? 0.5 : COLS - 0.5) * TILE + Math.sin(t * 2.5 + f) * 8;
         const fy = (2 + f * 1.7) * TILE + Math.cos(t * 3 + f) * 6;
@@ -2787,91 +3136,213 @@ export class GameRenderer {
         this.drawStar(ctx, fx, fy, 4.5, 1.5, 4);
         ctx.fill();
       }
-      ctx.save();
-      ctx.translate(6.5 * TILE, (ROWS - 0.5) * TILE);
-      ctx.fillStyle = '#ea580c';
-      this.roundRect(ctx, -13, -7, 26, 15, 7);
-      ctx.fill();
-      ctx.fillStyle = '#ffedd5';
-      this.roundRect(ctx, 4, -3, 10, 9, 4.5);
-      ctx.fill();
-      ctx.fillStyle = '#ea580c';
-      ctx.beginPath();
-      ctx.moveTo(-10, -7);
-      ctx.lineTo(-13, -14);
-      ctx.lineTo(-5, -9);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(0, -7);
-      ctx.lineTo(3, -14);
-      ctx.lineTo(5, -8);
-      ctx.fill();
-      ctx.restore();
+
+      // Flapping Bat on right border
+      {
+        const bFlap = Math.sin(t * 14) * 5;
+        ctx.save();
+        ctx.translate((COLS - 0.5) * TILE, 5.5 * TILE + Math.sin(t * 3) * 8);
+        ctx.fillStyle = '#4c1d95';
+        ctx.strokeStyle = '#1e1b4b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.quadraticCurveTo(-18, -10 + bFlap, -16, 4 + bFlap);
+        ctx.lineTo(-4, 5);
+        ctx.lineTo(4, 5);
+        ctx.lineTo(16, 4 + bFlap);
+        ctx.quadraticCurveTo(18, -10 + bFlap, 4, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        this.roundRect(ctx, -6, -6, 12, 11, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(-3.5, -2, 2, 2);
+        ctx.fillRect(1.5, -2, 2, 2);
+        ctx.restore();
+      }
+
+      // Sleeping Curled Fox on bottom border with Zzz
+      {
+        ctx.save();
+        ctx.translate(6.5 * TILE, (ROWS - 0.5) * TILE + 2);
+        ctx.fillStyle = '#ea580c';
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 1.8;
+        this.roundRect(ctx, -14, -8, 26, 16, 8);
+        ctx.fill();
+        ctx.stroke();
+        // Fluffy white-tipped tail wrapped around
+        ctx.fillStyle = '#f97316';
+        this.roundRect(ctx, -16, 0, 18, 9, 4.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        this.roundRect(ctx, -16, 1, 7, 7, 3.5);
+        ctx.fill();
+        // Ears & sleeping face
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.moveTo(2, -7);
+        ctx.lineTo(0, -15);
+        ctx.lineTo(7, -9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(9, -7);
+        ctx.lineTo(13, -15);
+        ctx.lineTo(14, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffedd5';
+        this.roundRect(ctx, 4, -4, 10, 8, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#431407';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(8, -1, 2, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+        // Floating Z
+        const zOff = (t * 8) % 10;
+        ctx.globalAlpha = 1 - zOff / 10;
+        ctx.font = '800 9px Fredoka, sans-serif';
+        ctx.fillStyle = '#c7d2fe';
+        ctx.fillText('z', 15, -8 - zOff);
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
     } else if (mapId === 'space') {
-      // Ringed Planet + Cratered Moon + 2 Waving Aliens in UFOs
+      // 3D-Layered Ringed Saturn (back ring -> planet -> front ring)
       ctx.save();
       ctx.translate(6.5 * TILE, 0.5 * TILE);
-      ctx.fillStyle = '#fb923c';
-      ctx.beginPath();
-      ctx.arc(0, 0, 11, 0, Math.PI * 2);
-      ctx.fill();
       ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(0, 1, 20, 6, -0.22, 0, Math.PI * 2);
+      ctx.ellipse(0, 1, 21, 6, -0.22, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#fb923c';
+      ctx.strokeStyle = '#9a3412';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fed7aa';
+      ctx.fillRect(-9, -3, 18, 3);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 21, 6, -0.22, 0, Math.PI);
       ctx.stroke();
       ctx.restore();
 
+      // 2 Waving Aliens in Chasing-Light UFOs
       const aliens = [2.5 * TILE, 10.5 * TILE];
       aliens.forEach((ax, idx) => {
         const hover = Math.sin(t * 3.2 + idx * 1.9) * 3;
+        const wave = Math.sin(t * 9 + idx) * 0.45;
         ctx.save();
-        ctx.translate(ax, 0.5 * TILE + hover);
-        // Glass dome + Cute green Alien
+        ctx.translate(ax, 0.5 * TILE + 2 + hover);
+
+        // Glass dome + Cute lime Alien with antennae & waving arm
         ctx.fillStyle = 'rgba(125, 211, 252, 0.45)';
-        this.roundRect(ctx, -9, -14, 18, 13, 8);
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 1.5;
+        this.roundRect(ctx, -10, -16, 20, 15, 9);
         ctx.fill();
+        ctx.stroke();
+
+        // Antenna
+        ctx.strokeStyle = '#84cc16';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -12);
+        ctx.lineTo(0, -17);
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(0, -17.5, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Alien head & eyes
         ctx.fillStyle = '#84cc16';
-        this.roundRect(ctx, -6, -11, 12, 10, 5);
+        this.roundRect(ctx, -6.5, -12, 13, 10, 5);
         ctx.fill();
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-3.5, -8, 2.2, 3);
-        ctx.fillRect(1.5, -8, 2.2, 3);
-        // Saucer rim
-        ctx.fillStyle = '#c084fc';
-        this.roundRect(ctx, -16, -2, 32, 8, 4);
-        ctx.fill();
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 1.6;
+        ctx.fillRect(-3.8, -9, 2.3, 3.2);
+        ctx.fillRect(1.5, -9, 2.3, 3.2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-3.5, -8.8, 1, 1);
+        ctx.fillRect(1.8, -8.8, 1, 1);
+
+        // Waving little alien hand
+        ctx.save();
+        ctx.translate(7, -5);
+        ctx.rotate(wave);
+        ctx.strokeStyle = '#84cc16';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(4, -4);
         ctx.stroke();
+        ctx.restore();
+
+        // Metallic Saucer rim + 4 chasing lights
+        ctx.fillStyle = '#9333ea';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.8;
+        this.roundRect(ctx, -17, -2, 34, 9, 4.5);
+        ctx.fill();
+        ctx.stroke();
+        const activeLight = Math.floor(t * 7 + idx * 2) % 4;
+        [-11, -3.5, 3.5, 11].forEach((lx, li) => {
+          ctx.fillStyle = li === activeLight ? '#fde047' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(lx, 2.5, li === activeLight ? 2.1 : 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
         ctx.restore();
       });
 
-      // Side Moon on left border + Pastel Comet Planet on bottom border
+      // Cratered Moon on left border
       ctx.save();
       ctx.translate(0.5 * TILE, 5.5 * TILE);
       ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.arc(0, 0, 13, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = '#94a3b8';
-      ctx.fillRect(-5, -4, 4, 4);
-      ctx.fillRect(2, 2, 5, 4);
+      ctx.beginPath();
+      ctx.arc(-4, -3, 3, 0, Math.PI * 2);
+      ctx.arc(4, 3, 3.5, 0, Math.PI * 2);
+      ctx.arc(-2, 6, 2, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
+      // Floating Astro-Alien on bottom border
       ctx.save();
-      ctx.translate(6.5 * TILE, (ROWS - 0.5) * TILE);
-      ctx.fillStyle = '#38bdf8';
+      ctx.translate(6.5 * TILE, (ROWS - 0.5) * TILE + Math.sin(t * 2.5) * 2.5);
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.38)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.arc(0, -1, 13, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#a7f3d0';
-      ctx.fillRect(-5, -4, 6, 4);
-      ctx.strokeStyle = '#f0abfc';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, 1, 17, 5, 0.2, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.fillStyle = '#84cc16';
+      this.roundRect(ctx, -7, -8, 14, 12, 6);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-4, -4.5, 2.4, 3);
+      ctx.fillRect(1.6, -4.5, 2.4, 3);
       ctx.restore();
     }
     ctx.restore();
@@ -3088,34 +3559,43 @@ export class GameRenderer {
       this.roundRect(ctx, cx - rad, cy - rad, rad * 2, rad * 2, 22);
       ctx.stroke();
 
-      // Slamming Dino Foot or Blazing Meteor visual
+      // Slamming Sculpted Dino Foot or Blazing Meteor visual
       ctx.translate(cx, cy - 10 + Math.min(0, -40 * (1 - p * 3)));
       if (sm.style === 'meteor') {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+        this.drawStar(ctx, 0, 0, 34, 16, 6);
+        ctx.fill();
         ctx.fillStyle = '#7e22ce';
-        this.roundRect(ctx, -26, -26, 52, 52, 18);
+        this.roundRect(ctx, -24, -24, 48, 48, 18);
         ctx.fill();
         ctx.strokeStyle = '#fde047';
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.fillStyle = '#38bdf8';
-        this.drawStar(ctx, 0, 0, 16, 6, 4);
+        this.drawStar(ctx, 0, 0, 14, 5, 4);
         ctx.fill();
       } else {
-        ctx.fillStyle = '#15803d';
-        this.roundRect(ctx, -28, -20, 56, 42, 14);
-        ctx.fill();
+        // Chunky T-Rex Leg/Foot with 3 Ivory Claws
+        ctx.fillStyle = '#16a34a';
         ctx.strokeStyle = '#14532d';
         ctx.lineWidth = 2.5;
+        this.roundRect(ctx, -18, -32, 36, 26, 10);
+        ctx.fill();
         ctx.stroke();
-        // 3 Dino toes
-        ctx.fillStyle = '#fef08a';
+        // 3 rounded green toes + ivory claws
         [-18, 0, 18].forEach((tx) => {
+          ctx.fillStyle = '#22c55e';
+          this.roundRect(ctx, tx - 8, -10, 16, 22, 7);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fef9c3';
           ctx.beginPath();
-          ctx.moveTo(tx - 6, 20);
-          ctx.lineTo(tx, 33);
-          ctx.lineTo(tx + 6, 20);
+          ctx.moveTo(tx - 5, 11);
+          ctx.lineTo(tx, 23);
+          ctx.lineTo(tx + 5, 11);
           ctx.closePath();
           ctx.fill();
+          ctx.stroke();
         });
       }
       ctx.restore();

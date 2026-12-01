@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lms-offline-v2';
+const CACHE_NAME = 'lms-offline-v3';
 
 const PRECACHE_URLS = [
   './',
@@ -9,7 +9,7 @@ const PRECACHE_URLS = [
   './apple-touch-icon.png?v=2',
   './icon-192.png?v=2',
   './icon-512.png?v=2',
-  './js/main.js?v=7',
+  './js/main.js?v=8',
   './js/game.js',
   './js/maps.js',
   './js/constants.js',
